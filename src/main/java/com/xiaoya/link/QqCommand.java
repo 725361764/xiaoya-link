@@ -4,7 +4,6 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,7 +24,7 @@ public final class QqCommand {
             return "empty command";
         }
 
-        Recorder recorder = new Recorder(server);
+        Recorder recorder = new Recorder();
         CommandSourceStack stack = new CommandSourceStack(
                 recorder,
                 Vec3.ZERO,
@@ -38,9 +37,8 @@ public final class QqCommand {
                 null
         );
 
-        int result;
         try {
-            result = server.getCommands().performPrefixedCommand(stack, command);
+            server.getCommands().performPrefixedCommand(stack, command);
         } catch (Throwable t) {
             return "failed: " + t.getMessage();
         }
@@ -60,19 +58,14 @@ public final class QqCommand {
             }
         }
         if (sb.length() == 0) {
-            return result > 0 ? "OK: /" + command : "no output: /" + command;
+            return "OK: /" + command;
         }
         return sb.toString();
     }
 
     static final class Recorder implements CommandSource {
 
-        private final MinecraftServer server;
         final List<String> lines = new ArrayList<>();
-
-        Recorder(MinecraftServer server) {
-            this.server = server;
-        }
 
         @Override
         public void sendSystemMessage(Component component) {
@@ -82,18 +75,18 @@ public final class QqCommand {
         }
 
         @Override
-        public MinecraftServer getServer() {
-            return server;
+        public boolean acceptsSuccess() {
+            return true;
+        }
+
+        @Override
+        public boolean acceptsFailure() {
+            return true;
         }
 
         @Override
         public boolean shouldInformAdmins() {
             return false;
-        }
-
-        @Override
-        public Entity getEntity() {
-            return null;
         }
     }
 }
