@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "xiaoya_link"
+version = "1.0.0"
+displayName = "xiaoya_link"
+authors = "xiaoya"
+description = '''Minecraft server <-> AstrBot/QQ group bridge. Server side only.'''
+
+[[dependencies.xiaoya_link]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xiaoya_link]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "SERVER"
