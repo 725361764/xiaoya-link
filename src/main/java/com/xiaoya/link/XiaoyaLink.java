@@ -28,6 +28,7 @@ public class XiaoyaLink {
     private static volatile BridgeConfig config = new BridgeConfig();
     private static volatile HttpBridge bridge = new HttpBridge(config);
     private static volatile MinecraftServer currentServer;
+    private static volatile ItemApi itemApi;
 
     public XiaoyaLink(IEventBus modEventBus, ModContainer modContainer) {
         config = BridgeConfig.load();
@@ -47,9 +48,23 @@ public class XiaoyaLink {
     private void onServerStarted(ServerStartedEvent event) {
         currentServer = event.getServer();
         bridge.start(event.getServer());
+        try {
+            itemApi = new ItemApi(config);
+            itemApi.start(event.getServer());
+        } catch (Throwable t) {
+            LOGGER.warn("[小雅互联] 物品接口启动异常：{}", t.toString());
+        }
     }
 
     private void onServerStopping(ServerStoppingEvent event) {
+        try {
+            ItemApi api = itemApi;
+            if (api != null) {
+                api.stop();
+            }
+        } catch (Throwable ignored) {
+        }
+        itemApi = null;
         bridge.shutdown();
         currentServer = null;
     }
@@ -112,6 +127,14 @@ public class XiaoyaLink {
             LOGGER.warn("[小雅互联] 旧桥关闭时出错：{}", t.toString());
         }
 
+        try {
+            ItemApi oldApi = itemApi;
+            if (oldApi != null) {
+                oldApi.stop();
+            }
+        } catch (Throwable ignored) {
+        }
+
         BridgeConfig fresh = BridgeConfig.load();
         fresh.announceStartStop = false;    // 新桥静默启动，避免群里收到"服务器已启动"
         HttpBridge nextBridge = new HttpBridge(fresh);
@@ -121,9 +144,17 @@ public class XiaoyaLink {
         oldCfg.announceStartStop = announce;
         config = fresh;
         bridge = nextBridge;
+        try {
+            itemApi = new ItemApi(fresh);
+            itemApi.start(target);
+        } catch (Throwable t) {
+            LOGGER.warn("[小雅互联] 重载后物品接口启动异常：{}", t.toString());
+        }
 
+        int itemPort = fresh.itemPort > 0 ? fresh.itemPort : fresh.listenPort + 1;
         String msg = "已重载：监听 " + fresh.listenHost + ":" + fresh.listenPort
-                + " → " + fresh.astrbotUrl + "，心跳 " + fresh.heartbeatSeconds + "s";
+                + "（物品接口 " + itemPort + "）→ " + fresh.astrbotUrl
+                + "，心跳 " + fresh.heartbeatSeconds + "s";
         LOGGER.info("[小雅互联] {}", msg);
         return msg;
     }
