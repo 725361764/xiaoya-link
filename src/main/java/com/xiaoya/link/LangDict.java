@@ -4,8 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforgespi.locating.IModFile;
-import net.neoforged.neoforgespi.locating.IModFileInfo;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -75,8 +73,8 @@ final class LangDict {
 
         // 2) 所有 mod 自带的 zh_cn
         try {
-            for (IModFileInfo info : ModList.get().getModFiles()) {
-                IModFile file = info.getFile();
+            for (var info : ModList.get().getModFiles()) {
+                var file = info.getFile();
                 if (file == null) {
                     continue;
                 }
