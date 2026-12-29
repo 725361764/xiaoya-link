@@ -42,6 +42,7 @@ public class XiaoyaLink {
         NeoForge.EVENT_BUS.addListener(ChatSync::onChat);
         NeoForge.EVENT_BUS.addListener(ChatSync::onLogin);
         NeoForge.EVENT_BUS.addListener(ChatSync::onLogout);
+        NeoForge.EVENT_BUS.addListener(LoginGate::onLogin);
         NeoForge.EVENT_BUS.addListener(ChatSync::onDeath);
     }
 
@@ -100,6 +101,7 @@ public class XiaoyaLink {
                                                     + " → " + c.astrbotUrl
                                                     + "，心跳 " + c.heartbeatSeconds + "s"
                                                     + "，token " + (c.token == null || c.token.isEmpty() ? "(空)" : "已设置")
+                                                    + "，登录验证 " + (c.loginGate ? "开" : "关")
                                     ), false);
                                     return 1;
                                 }))
