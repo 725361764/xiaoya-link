@@ -29,7 +29,13 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-// v1.0.1: 状态只统计本服务端进程（CPU/RSS），整机指标仅作参考
+/**
+ * 双向通信桥（v1.0.3）
+ *  - 内置轻量 HTTP 服务，接收 AstrBot 推来的群消息/指令；
+ *  - 用 JDK HttpClient 把游戏事件推给 AstrBot 插件；
+ *  - 状态快照：只统计"这个服务端自己"的占用（进程 CPU / RSS），整机指标仅作参考；
+ *  - 世界天数直接取主世界游戏刻计算，不依赖 /time 指令。
+ */
 public class HttpBridge {
 
     private static final double MB = 1024.0 * 1024.0;
@@ -52,12 +58,14 @@ public class HttpBridge {
     private long lastTickNanos = 0L;
     private long tickCounter = 0L;
 
+    // 本进程指标（Linux /proc）
     private volatile double procCpuPercent = -1.0;
     private volatile long procMemMb = -1L;
     private volatile int procThreads = -1;
     private long lastProcCpuTicks = -1L;
     private long lastProcWallNanos = 0L;
 
+    // TPS：按 tick 计数自采样
     private volatile double tpsCounter = -1.0;
     private int lastTickCount = -1;
     private long lastTickCountWall = 0L;
@@ -126,6 +134,8 @@ public class HttpBridge {
         return t;
     }
 
+    // ---------------------------------------------------------------- 模组 -> 插件
+
     public void postEvent(JsonObject obj) {
         try {
             HttpRequest request = HttpRequest.newBuilder(URI.create(trimSlash(cfg.astrbotUrl) + "/api/event"))
@@ -160,6 +170,8 @@ public class HttpBridge {
             XiaoyaLink.LOGGER.debug("[小雅互联] 心跳异常：{}", t.toString());
         }
     }
+
+    // ---------------------------------------------------------------- 插件 -> 模组
 
     private void handlePush(HttpExchange exchange) {
         try {
@@ -247,6 +259,8 @@ public class HttpBridge {
         respondJson(exchange, 200, o -> o.addProperty("mod", "xiaoya_link"));
     }
 
+    // ---------------------------------------------------------------- Tick 采集
+
     public void onTick(ServerTickEvent.Post event) {
         long now = System.nanoTime();
         if (lastTickNanos != 0L) {
@@ -266,6 +280,8 @@ public class HttpBridge {
             }
         }
     }
+
+    // ---------------------------------------------------------------- 状态快照
 
     private JsonObject buildStatus() {
         JsonObject s = new JsonObject();
@@ -312,6 +328,7 @@ public class HttpBridge {
 
         Runtime rt = Runtime.getRuntime();
         long used = rt.totalMemory() - rt.freeMemory();
+        // 本服务端口径
         s.addProperty("proc_cpu", round2(procCpuPercent));
         s.addProperty("proc_mem_mb", procMemMb);
         s.addProperty("proc_threads", procThreads);
@@ -319,13 +336,22 @@ public class HttpBridge {
         s.addProperty("jvm_heap_used", round2(used / MB));
         s.addProperty("jvm_heap_max", round2(rt.maxMemory() / MB));
         s.addProperty("jvm_heap_committed", round2(rt.totalMemory() / MB));
+        // 兼容旧字段
         s.addProperty("mem_used", round2(used / MB));
         s.addProperty("mem_max", round2(rt.maxMemory() / MB));
         s.addProperty("process_cpu", round2(procCpuPercent < 0 ? -1 : procCpuPercent / Math.max(1, rt.availableProcessors())));
+        // 整机参考
         s.addProperty("cpu", round2(cpu));
         s.addProperty("sys_total", round2(sysTotal / MB));
         s.addProperty("sys_used", round2((sysTotal - sysFree) / MB));
         s.addProperty("uptime", (System.currentTimeMillis() - startTimeMs) / 1000L);
+        // 世界天数直接算：总刻 / 24000（+1 由插件侧负责），不依赖 /time 指令
+        try {
+            long gametime = srv.overworld().getGameTime();
+            s.addProperty("game_days", (int) (gametime / 24000L));
+            s.addProperty("game_time", gametime);
+        } catch (Throwable ignored) {
+        }
         return s;
     }
 
@@ -339,6 +365,8 @@ public class HttpBridge {
         }
         return (sum / (double) tickSampleCount) / 1_000_000.0;
     }
+
+    // ---------------------------------------------------------------- 本进程指标
 
     private void sampleProcess() {
         sampleCpuAndMem();
@@ -423,6 +451,8 @@ public class HttpBridge {
         }
         return -1;
     }
+
+    // ---------------------------------------------------------------- 工具
 
     private boolean tokenOk(HttpExchange exchange) {
         String expected = cfg.token == null ? "" : cfg.token;
