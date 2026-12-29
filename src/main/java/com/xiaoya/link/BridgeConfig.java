@@ -45,6 +45,15 @@ public class BridgeConfig {
     /** 开服/关服时向 AstrBot 推送通知 */
     public boolean announceStartStop = true;
 
+    /** 登录验证门：玩家在插件侧开启验证后，进服必须在 QQ 群发「登录」 */
+    public boolean loginGate = true;
+
+    /** 进服后等多少 tick 再去问插件（默认 60 tick = 3 秒，给客户端加载时间） */
+    public int loginGraceTicks = 60;
+
+    /** 未通过验证时踢人显示的提示 */
+    public String loginKickMessage = "请先在 QQ 群发送「登录」完成验证，再进服";
+
     /** 服务器名称，仅用于日志与通知展示 */
     public String serverName = "Minecraft 服务器";
 
@@ -81,6 +90,12 @@ public class BridgeConfig {
         }
         if (cfg.heartbeatSeconds < 5) {
             cfg.heartbeatSeconds = 5;
+        }
+        if (cfg.loginGraceTicks < 20) {
+            cfg.loginGraceTicks = 60;
+        }
+        if (cfg.loginKickMessage == null || cfg.loginKickMessage.isBlank()) {
+            cfg.loginKickMessage = "请先在 QQ 群发送「登录」完成验证，再进服";
         }
         return cfg;
     }
