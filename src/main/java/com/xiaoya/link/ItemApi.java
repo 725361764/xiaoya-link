@@ -14,13 +14,15 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.concurrent.Executors;
 
 /**
  * 物品/附魔清单接口（给 AstrBot 控制台的「背包」用）。
  *
  * 单独占用一个端口（默认 listenPort + 1），不改动主桥，避免互相影响。
- *   GET /api/items?token=...  -> {ok, itemCount, items:[{id,name}], enchants:[{id,max}]}
+ *   GET /api/items?token=...      -> {ok, itemCount, items:[{id,name,zh}], enchants:[{id,max,zh}]}
+ *   GET /api/items?...&refresh=1  -> 丢弃缓存并重建（换了汉化包后用）
  *   GET /api/ping
  */
 public final class ItemApi {
@@ -88,6 +90,11 @@ public final class ItemApi {
                 respond(exchange, 401, "{\"ok\":false,\"error\":\"bad token\"}");
                 return;
             }
+            String q = exchange.getRequestURI().getQuery();
+            if (q != null && (q.contains("refresh=1") || q.contains("refresh=true"))) {
+                cacheJson = null;
+                LangDict.invalidate();
+            }
             String json = cacheJson;
             if (json == null) {
                 json = build();
@@ -107,6 +114,7 @@ public final class ItemApi {
     private String build() {
         JsonObject root = new JsonObject();
         root.addProperty("ok", true);
+        Map<String, String> zh = LangDict.get();
 
         JsonArray items = new JsonArray();
         try {
@@ -114,13 +122,26 @@ public final class ItemApi {
                 JsonObject o = new JsonObject();
                 o.addProperty("id", key.toString());
                 String name;
+                String zhName = null;
                 try {
                     Item item = BuiltInRegistries.ITEM.get(key);
-                    name = item == null ? key.toString() : item.getDescription().getString();
+                    if (item == null) {
+                        name = key.toString();
+                    } else {
+                        name = item.getDescription().getString();
+                        String descId = item.getDescriptionId();
+                        zhName = lookupZh(zh, descId);
+                        if (zhName == null && descId.startsWith("item.")) {
+                            zhName = lookupZh(zh, "block." + descId.substring(5));
+                        }
+                    }
                 } catch (Throwable t) {
                     name = key.toString();
                 }
                 o.addProperty("name", name);
+                if (zhName != null && !zhName.isEmpty() && !zhName.equals(name)) {
+                    o.addProperty("zh", zhName);
+                }
                 items.add(o);
             }
         } catch (Throwable t) {
@@ -147,6 +168,10 @@ public final class ItemApi {
                     }
                     o.addProperty("max", max);
                     o.addProperty("name", key.getPath());
+                    String zhName = lookupZh(zh, "enchantment." + key.getNamespace() + "." + key.getPath());
+                    if (zhName != null && !zhName.isEmpty()) {
+                        o.addProperty("zh", zhName);
+                    }
                     enchants.add(o);
                 }
             } catch (Throwable t) {
@@ -155,7 +180,32 @@ public final class ItemApi {
         }
         root.add("enchants", enchants);
         root.addProperty("enchantCount", enchants.size());
+        root.addProperty("zhEntries", zh.size());
         return root.toString();
+    }
+
+    /** 语言键可能有 点分 / 斜杠 两种写法，都试一遍 */
+    private static String lookupZh(Map<String, String> zh, String descId) {
+        if (descId == null || descId.isEmpty()) {
+            return null;
+        }
+        String hit = zh.get(descId);
+        if (hit != null) {
+            return hit;
+        }
+        if (descId.indexOf('/') >= 0) {
+            hit = zh.get(descId.replace('/', '.'));
+            if (hit != null) {
+                return hit;
+            }
+        }
+        if (descId.indexOf('.') >= 0) {
+            hit = zh.get(descId.replace('.', '/'));
+            if (hit != null) {
+                return hit;
+            }
+        }
+        return null;
     }
 
     private static void respond(HttpExchange exchange, int code, String body) {

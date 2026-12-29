@@ -37,5 +37,5 @@ jobs:
           mkdir -p out
           cp build.log out/build.log || true
           find build/libs -name '*.jar' -exec cp {} out/ \; || true
-          gh release delete v1.0.4 --yes --cleanup-tag 2>/dev/null || true
-          gh release create v1.0.4 out/* -t "xiaoya_link v1.0.4" -n "auto build: jar + build log"
+          gh release delete v1.0.5 --yes --cleanup-tag 2>/dev/null || true
+          gh release create v1.0.5 out/* -t "xiaoya_link v1.0.5" -n "auto build: jar + build log"
