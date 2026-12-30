@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "xiaoya_link"
+version = "${mod_version}"
+displayName = "小雅互联（NeoForge 1.21.1）"
+authors = "小雅"
+description = '''
+Minecraft 服务器与 AstrBot（QQ 群）双向互联。
+游戏内聊天、上下线、死亡信息同步到群；群消息同步进游戏；
+OP 可在群里执行服务器指令；群友可绑定游戏 ID，并查询 CPU / 内存 / TPS 状态。
+同一个仓库按 MC 版本分别构建，这是 NeoForge 1.21.1 版；Forge 1.20.1 等请下载对应版本。
+仅需装在服务端。'''
+
+[[dependencies.xiaoya_link]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xiaoya_link]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "SERVER"
