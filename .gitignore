@@ -1,19 +1,7 @@
-# Gradle / 构建产物
 build/
 .gradle/
-gradle-*/
 out/
+dist/
 *.log
-
-# IDE
 .idea/
 *.iml
-.vscode/
-
-# 系统
-.DS_Store
-Thumbs.db
-
-# 本地配置
-run/
-logs/

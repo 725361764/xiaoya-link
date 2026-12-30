@@ -8,34 +8,69 @@ on:
 permissions:
   contents: write
 
+env:
+  MOD_VERSION: '1.1.0'
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: mc1.21.1-neoforge
+            java: '21'
+          - module: mc1.20.1-forge
+            java: '17'
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
 
       - name: Prepare Gradle
         run: |
           wget -q https://services.gradle.org/distributions/gradle-8.10.2-bin.zip
           unzip -q gradle-8.10.2-bin.zip
 
-      - name: Build mod jar
+      - name: Build ${{ matrix.module }}
         run: |
           set -o pipefail
-          ./gradle-8.10.2/bin/gradle build --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+          ./gradle-8.10.2/bin/gradle -p ${{ matrix.module }} build --no-daemon --stacktrace --console=plain 2>&1 | tee build-${{ matrix.module }}.log
 
-      - name: Publish jar + log
+      - name: Collect artifacts
         if: always()
+        run: |
+          mkdir -p dist
+          find ${{ matrix.module }}/build/libs -name '*.jar' -exec cp {} dist/ \; 2>/dev/null || true
+          cp build-${{ matrix.module }}.log dist/ 2>/dev/null || true
+          ls -l dist || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.module }}
+          path: dist/*
+          if-no-files-found: warn
+
+  release:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p out
-          cp build.log out/build.log || true
-          find build/libs -name '*.jar' -exec cp {} out/ \; || true
-          gh release delete v1.0.6 --yes --cleanup-tag 2>/dev/null || true
-          gh release create v1.0.6 out/* -t "xiaoya_link v1.0.6" -n "auto build: jar + build log"
+          ls -l out || true
+          gh release delete "v${MOD_VERSION}" --yes --cleanup-tag -R "${{ github.repository }}" 2>/dev/null || true
+          gh release create "v${MOD_VERSION}" out/* -R "${{ github.repository }}" \
+            -t "xiaoya_link v${MOD_VERSION}（多 MC 版本）" \
+            -n "按 MC 版本 / 加载器分别构建，下载对应你服务端那一版；列表里的 build-*.log 是各自的构建日志。"
