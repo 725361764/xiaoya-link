@@ -13,9 +13,13 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 
 /**
- * 物品/附魔清单接口（给 AstrBot 控制台的「背包」用），单独占用一个端口（默认 listenPort + 1）。
- *   GET /api/items?token=...      -> {ok, items:[{id,name,zh}], enchants:[{id,max,name,zh}], ...}
- *   GET /api/items?...&refresh=1  -> 丢缓存重建
+ * 数据接口（默认 listenPort + 1 端口）：
+ *   GET /api/items?token=...      物品/附魔清单
+ *   GET /api/playtime?token=...   玩家时长
+ *   GET /api/inventory?player=..  玩家背包（含背包 mod / Curios）
+ *   GET /api/players?token=...    在线玩家 + 坐标
+ *   GET /api/icon?id=..           物品图标 png
+ *   GET /api/map[/image|/scan]    世界地图
  */
 public final class ItemApi {
 
@@ -23,6 +27,8 @@ public final class ItemApi {
     private final Platform platform;
     private HttpServer httpServer;
     private volatile String cacheJson;
+    private PlayerDataApi dataApi;
+    private MapApi mapApi;
 
     public ItemApi(BridgeConfig cfg, Platform platform) {
         this.cfg = cfg;
@@ -36,7 +42,14 @@ public final class ItemApi {
             httpServer = HttpServer.create(new InetSocketAddress(cfg.listenHost, port), 0);
             httpServer.createContext("/api/items", this::handleItems);
             httpServer.createContext("/api/ping", this::handlePing);
-            httpServer.setExecutor(Executors.newFixedThreadPool(2, new java.util.concurrent.ThreadFactory() {
+            dataApi = new PlayerDataApi(cfg, platform);
+            mapApi = new MapApi(platform);
+            httpServer.createContext("/api/playtime", dataApi::handlePlaytime);
+            httpServer.createContext("/api/inventory", dataApi::handleInventory);
+            httpServer.createContext("/api/players", dataApi::handlePlayers);
+            httpServer.createContext("/api/icon", IconApi.get()::handle);
+            httpServer.createContext("/api/map", mapApi::handle);
+            httpServer.setExecutor(Executors.newFixedThreadPool(4, new java.util.concurrent.ThreadFactory() {
                 public Thread newThread(Runnable r) {
                     Thread t = new Thread(r, "xiaoya-link-items");
                     t.setDaemon(true);
@@ -44,9 +57,9 @@ public final class ItemApi {
                 }
             }));
             httpServer.start();
-            Log.info("物品接口已监听 " + cfg.listenHost + ":" + port);
+            Log.info("数据接口已监听 " + cfg.listenHost + ":" + port);
         } catch (Exception e) {
-            Log.error("物品接口启动失败（端口 " + port + "）：" + e, e);
+            Log.error("数据接口启动失败（端口 " + port + "）：" + e, e);
         }
     }
 
@@ -101,7 +114,7 @@ public final class ItemApi {
     }
 
     private void handlePing(HttpExchange exchange) {
-        respond(exchange, 200, "{\"ok\":true,\"api\":\"items\"}");
+        respond(exchange, 200, "{\"ok\":true,\"api\":\"data\"}");
     }
 
     private String build() {
@@ -163,7 +176,6 @@ public final class ItemApi {
         return root.toString();
     }
 
-    /** 语言键有点分 / 斜杠两种写法，都试一遍 */
     private static String lookupZh(Map<String, String> zh, String descId) {
         if (descId == null || descId.isEmpty() || zh == null) {
             return null;

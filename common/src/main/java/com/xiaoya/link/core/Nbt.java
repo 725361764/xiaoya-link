@@ -8,10 +8,29 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 极简 NBT 读取器（只读，够解析区块用） */
+/**
+ * 极简 NBT 读取器（只读，够解析区块用）。
+ * 9 = List，10 = Compound，11 = int[]，12 = long[]。
+ */
 public final class Nbt {
 
     private Nbt() {
+    }
+
+    /** 自动识别 gzip（.dat / .mca 都是 gzip NBT） */
+    public static Map<String, Object> readCompressed(byte[] data) throws IOException {
+        if (data != null && data.length > 2 && (data[0] & 0xFF) == 0x1F && (data[1] & 0xFF) == 0x8B) {
+            java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(new ByteArrayInputStream(data));
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int n;
+            while ((n = gz.read(b)) > 0) {
+                out.write(b, 0, n);
+            }
+            gz.close();
+            return read(out.toByteArray());
+        }
+        return read(data);
     }
 
     public static Map<String, Object> read(byte[] data) throws IOException {
@@ -29,17 +48,17 @@ public final class Nbt {
     private static Object readPayload(DataInputStream in, int type) throws IOException {
         switch (type) {
             case 1:
-                return in.readByte();
+                return Byte.valueOf(in.readByte());
             case 2:
-                return in.readShort();
+                return Short.valueOf(in.readShort());
             case 3:
-                return in.readInt();
+                return Integer.valueOf(in.readInt());
             case 4:
-                return in.readLong();
+                return Long.valueOf(in.readLong());
             case 5:
-                return in.readFloat();
+                return Float.valueOf(in.readFloat());
             case 6:
-                return in.readDouble();
+                return Double.valueOf(in.readDouble());
             case 7: {
                 int len = in.readInt();
                 byte[] b = new byte[Math.max(0, len)];
@@ -88,6 +107,8 @@ public final class Nbt {
                 throw new IOException("未知 tag 类型 " + type);
         }
     }
+
+    // ------------------------------------------------------------ 取值帮助
 
     @SuppressWarnings("unchecked")
     public static Map<String, Object> compound(Object o) {
