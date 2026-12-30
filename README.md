@@ -21,12 +21,13 @@ Minecraft 服务端模组 + [AstrBot](https://astrbot.app) 插件 · 按 MC 版�
 
 | 你的服务端 | 加载器 | 下载 | 状态 |
 | --- | --- | --- | --- |
-| **1.21.1** | NeoForge 21.1.x | [`xiaoya_link-mc1.21.1-neoforge.jar`](../../releases/latest) | ✅ 稳定 |
-| **1.20.1** | Forge 47.x | [`xiaoya_link-mc1.20.1-forge.jar`](../../releases/latest) | ✅ 可用 |
+| **1.21.1** | NeoForge 21.1.x | [`xiaoya_link-mc1.21.1-neoforge-1.1.0.jar`](../../releases/latest) | ✅ 构建通过 · 已在服上运行 |
+| **1.20.1** | Forge 47.x | [`xiaoya_link-mc1.20.1-forge-1.1.0.jar`](../../releases/latest) | ✅ 构建通过 · 待人实跑 |
 | 其他版本 | — | — | ⏳ 按需增加，见下方「版本规划」 |
 
 > 全部产物在 [Releases](../../releases) 里，一个版本对应一个 jar；同名 `build-*.log` 是它的构建日志。
-> 认准文件名里的 `mc<版本>-<加载器>`：`mc1.21.1-neoforge` 只给 1.21.1 的 NeoForge 用，`mc1.20.1-forge` 只给 1.20.1 的 Forge 用，装错版本服务端会直接拒绝加载。
+> 认准文件名里的 `mc<版本>-<加载器>`（末尾 `-1.1.0` 是模组版本号）：`mc1.21.1-neoforge` 只给 1.21.1 的 NeoForge 用，`mc1.20.1-forge` 只给 1.20.1 的 Forge 用，装错版本服务端会直接拒绝加载。
+> 1.20.1 版用真的 ForgeGradle + Forge 47.4.32 编译并做了 reobf（已核对 jar 内是生产名字），但还没在真实 1.20.1 服上跑过，第一个吃螃蟹的记得看 `logs/latest.log` 有没有 `xiaoya_link` 加载行。
 
 ---
 
@@ -82,7 +83,7 @@ AstrBot → 插件管理 → 上传 `astrbot_plugin_xiaoya_link` 包 → 在插�
 | `syncChat` | `true` | 同步游戏内聊天到群 |
 | `syncJoinQuit` | `true` | 同步上下线 |
 | `syncDeath` | `true` | 同步死亡信息 |
-| `loginGraceTicks` | `100` | 登录验证宽限（20 tick = 1 秒，默认 5 秒），超时未通过就踢 |
+| `loginGraceTicks` | `60` | 登录验证宽限（20 tick = 1 秒，默认 3 秒），超时未通过就踢 |
 | `heartbeatSeconds` | `30` | 心跳间隔 |
 
 登录验证的通行证有效期是 **5 分钟、一次有效**：领了没进服就作废重领，进服后再退出、重进要重新领。开关在插件面板里，玩家也可以自己关。
