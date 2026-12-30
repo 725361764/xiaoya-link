@@ -2,15 +2,17 @@
 
 # 小雅互联 · xiaoya_link
 
-**Minecraft（NeoForge 1.21.1）服务端模组 + AstrBot 插件 + 自带 Web 控制台**
+**Minecraft 服务器 + AstrBot 插件 + 自带 Web 控制台**
 把服务器和 QQ 群接成一条线：游戏里的聊天、上下线、死亡能进群，群里的发言、指令、签到能进游戏。
+两种接法：**模组模式**（NeoForge 1.21.1，功能最全）与 **RCON 通用模式**（任意 MC 版本 / Forge / Fabric / Quilt / Paper / 原版，不装模组）。
 
 ![mod](https://img.shields.io/badge/mod-1.0.6-blue?style=flat-square)
-![plugin](https://img.shields.io/badge/plugin-1.7.3-blue?style=flat-square)
-![mc](https://img.shields.io/badge/Minecraft-1.21.1-3C8527?style=flat-square)
+![plugin](https://img.shields.io/badge/plugin-1.8.0-blue?style=flat-square)
+![mc](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%20%E4%BB%BB%E6%84%8F%E7%89%88%E6%9C%AC-3C8527?style=flat-square)
 ![neoforge](https://img.shields.io/badge/NeoForge-21.1.x-DA8335?style=flat-square)
-![java](https://img.shields.io/badge/JDK-21-orange?style=flat-square)
+![loader](https://img.shields.io/badge/loader-Forge%20%7C%20Fabric%20%7C%20Quilt%20%7C%20Paper-DA8335?style=flat-square)
 ![panel](https://img.shields.io/badge/panel-25569-6f42c1?style=flat-square)
+![license](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
 
 [下载模组](https://github.com/725361764/xiaoya-link/releases) · [版本历史](CHANGELOG.md) · [问题反馈](https://github.com/725361764/xiaoya-link/issues)
 
@@ -21,6 +23,8 @@
 ## 目录
 
 - [它能做什么](#它能做什么)
+- [两种接入方式](#两种接入方式)
+- [RCON 通用模式](#rcon-通用模式任意版本--任意加载器)
 - [版本与兼容](#版本与兼容)
 - [快速开始](#快速开始)
 - [服务端配置](#服务端配置configxiaoya_linkjson)
@@ -46,13 +50,63 @@
 
 ---
 
+## 两种接入方式
+
+| | 模组模式 | RCON 通用模式 |
+| --- | --- | --- |
+| 适用服务端 | NeoForge 1.21.1（21.1.x） | **任意 MC 版本 + Forge / Fabric / Quilt / Paper / 原版** |
+| 要装东西 | 服务端 `mods/xiaoya_link-1.0.6.jar` | 不装模组，服务端开 `enable-rcon=true` |
+| 通信 | 模组 HTTP（`listenPort`）+ token | RCON 指令 + 跟随 `logs/latest.log` |
+| 聊天/上下线/死亡同步 | ✅ 事件级 | ✅ 日志解析（需插件能读到日志文件） |
+| 群消息进游戏 / `#指令` | ✅ | ✅ `say` / 原样透传 |
+| 签到、背包 `give` | ✅ | ✅ |
+| 登录验证 | ✅ **进服前拦截**（延后 60 tick 判定） | ⚠️ 进服后 5 秒再校验，未登录 `kick` |
+| TPS / MSPT / 进程 CPU / 内存 | ✅ 模组直读 | ❌ 只能试 `tps` 指令，无则不给 |
+| 物品清单 | 模组注册表（13,723 项，含整合包自定义） | 内置中文词典反推 ID（约 1.68 万条） |
+
+一句话：**能装模组就用模组模式**，功能最全、拦截最干净；**换版本/换加载器/不想装模组就用 RCON 模式**，功能少一点但哪都能跑。
+
+---
+
+## RCON 通用模式（任意版本 / 任意加载器）
+
+模组是 Java 代码，编译时绑死 NeoForge 与 MC 版本，换版本就要重写。所以插件侧做了传输抽象：同一套群同步、绑定、签到、背包、登录验证，下层可以换成 RCON。
+
+**服务端准备**（`server.properties`）：
+
+```properties
+enable-rcon=true
+rcon.port=25575
+rcon.password=换成一串难猜的
+broadcast-rcon-to-ops=false
+```
+
+**面板「服务器」页**把「连接方式」选成 `RCON 通用`，填：
+
+| 字段 | 说明 |
+| --- | --- |
+| 主机 | 服务器地址（同机 `127.0.0.1`） |
+| RCON 端口 | 默认 `25575` |
+| RCON 密码 | 同上 `rcon.password` |
+| 服务器日志路径 | 填了才有聊天/上下线/死亡同步；例 `/vol2/.../server/logs/latest.log`。插件必须能读到此文件（同机或挂载） |
+
+填完点「测试 RCON」，通了会直接回显 `list` 结果。保存后立即生效，不用重载插件。
+
+**能力边界（说清楚，免得踩坑）**：
+- 能做：`say` 进游戏、`#指令` 透传、`list` 在线玩家、`give` 发放、进服 5 秒未登录 `kick`、日志驱动的聊天与上下线死亡同步
+- 做不到：模组级 TPS / MSPT / 进程 CPU 内存、事件级精确拦截（只能“进服后再踢”，不是“门口挡住”）
+- `give` / `tps` 这类指令依赖服务端支持；原版服没有 `tps`，状态里就不显示 TPS
+
+---
+
 ## 版本与兼容
 
 | 组件 | 当前版本 | 说明 |
 | --- | --- | --- |
 | 服务端模组 `xiaoya_link-1.0.6.jar` | 1.0.6 | 只装**服务端** `mods/`，客户端无需安装 |
-| AstrBot 插件 `xiaoya_link_plugin_v1.7.3.zip` | 1.7.3 | 装进 AstrBot 插件目录，独立起 HTTP 与面板 |
-| Minecraft / NeoForge | 1.21.1 / 21.1.x | 模组基于 NeoForge 21.1.72 编译，向下兼容 21.1.x |
+| AstrBot 插件 `xiaoya_link_plugin_v1.8.0.zip` | 1.8.0 | 装进 AstrBot 插件目录，独立起 HTTP 与面板；含 RCON 通用模式 |
+| Minecraft / NeoForge（模组模式） | 1.21.1 / 21.1.x | 模组基于 NeoForge 21.1.72 编译，向下兼容 21.1.x |
+| Minecraft + 任意加载器（RCON 模式） | 任意版本 | 不需要模组，Forge / Fabric / Quilt / Paper / 原版均可 |
 | AstrBot | 4.x | 需要 4.x 的插件 API |
 
 **配套关系**：模组决定“能不能拦住人”“物品表给不给”，插件决定“谁绑了谁、签到奖池、面板”；两边都升级到下表版本才能用对应功能。
@@ -65,18 +119,20 @@
 | 登录验证（进服拦截） | **1.0.6+** | **1.7.0+** |
 | 签到一次抽多种 | — | 1.6.3+ |
 | 群手动绑定、未绑定群静默 | — | **1.7.2+** |
+| **RCON 通用模式（任意版本/加载器）** | **不需要** | **1.8.0+** |
 
 ---
 
 ## 快速开始
 
-**1. 服务端装模组**
+**1. 服务端**
 
-把 `xiaoya_link-1.0.6.jar` 放进服务端 `mods/`，重启一次。首次启动自动生成 `config/xiaoya_link.json`。
+- 模组模式：把 `xiaoya_link-1.0.6.jar` 放进服务端 `mods/`，重启一次，首次启动自动生成 `config/xiaoya_link.json`
+- RCON 模式：`server.properties` 打开 `enable-rcon` 并设密码，记下 `logs/latest.log` 路径
 
 **2. AstrBot 装插件**
 
-AstrBot 里安装 `xiaoya_link_plugin_v1.7.3.zip`，填好 token（两端必须一致）与服务器地址，启用插件。
+AstrBot 里安装 `xiaoya_link_plugin_v1.8.0.zip`。模组模式填 token（两端必须一致）与服务器地址；RCON 模式在面板「服务器」页选 `RCON 通用` 再填端口、密码、日志路径。
 
 **3. 面板绑群、绑人**
 
@@ -130,7 +186,7 @@ AstrBot 里安装 `xiaoya_link_plugin_v1.7.3.zip`，填好 token（两端必须�
 | 页签 | 内容 |
 | --- | --- |
 | 概览 | 在线玩家、TPS、CPU、内存、游戏天数、存档与运行时长 |
-| 服务器 | 增加/修改/删除服务器，端口、token、绑定群与 OP |
+| 服务器 | 增加/修改/删除服务器：连接方式（模组/RCON）、端口、token 或 RCON 密码、日志路径、绑定群与 OP |
 | 指令与消息 | 手动执行指令、发公告、发群消息 |
 | 群管理 | 手动绑定群 → 服务器；未绑定群静默 |
 | 绑定 | **玩家视角**列人 + 登录验证开关/放行/解绑 |
@@ -162,7 +218,7 @@ xiaoya-link/
 └── README.md
 ```
 
-AstrBot 插件（`main.py` / `webui.py` / `zh_cn.json` / `metadata.yaml`）以 zip 形式随 Release 交付，不放进本仓库，避免与模组构建互相干扰。
+AstrBot 插件（`main.py` / `webui.py` / `rcon_mc.py` / `zh_cn.json` / `metadata.yaml`）以 zip 形式交付，不放进本仓库，避免与模组 Gradle 构建互相干扰——你要装的是插件 zip，不是这个仓库的 jar。
 
 ---
 
@@ -183,6 +239,12 @@ AstrBot 插件（`main.py` / `webui.py` / `zh_cn.json` / `metadata.yaml`）以 z
 
 **插件状态页显示连不上服务器？**
 模组没启、`listenPort` 与插件 `mc_port` 不一致、`token` 两边不同，三者占一个就会这样。
+
+**换了 MC 版本 / 用 Forge / Fabric / Paper，模组装不上怎么办？**
+改用 RCON 通用模式：面板把连接方式切成 `RCON 通用`，服务端开 `enable-rcon` 即可，不用模组。
+
+**RCON 模式群里没同步聊天和上下线？**
+日志路径没填或插件读不到（跨机、路径写错、权限不足）。只填 RCON 的三项也能用指令、签到、背包，只是没有实时事件。
 
 **面板「背包」拉不到物品？**
 物品接口走 `listenPort + 1`（默认 25567 = 监听+1，可在 `itemPort` 指定），确认端口放行；模组需 1.0.4 以上。
