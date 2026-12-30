@@ -32,6 +32,18 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
+      - name: Probe repos
+        run: |
+          for u in \
+            https://maven.minecraftforge.net/net/minecraftforge/gradle/ForgeGradle/6.0.54/ForgeGradle-6.0.54.jar \
+            https://maven.minecraftforge.net/net/minecraftforge/gradle/ForgeGradle/6.0.54/ForgeGradle-6.0.54.pom \
+            https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.106/forge-1.20.1-47.1.106.pom \
+            https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.32/forge-1.20.1-47.4.32.pom \
+            https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml ; do
+            echo "[plain] $(curl -sL -m 25 -o /dev/null -w '%{http_code}' "$u") $u"
+            echo "[gradleUA] $(curl -sL -m 25 -A 'Gradle/8.8' -o /dev/null -w '%{http_code}' "$u") $u"
+          done
+
       - name: Prepare Gradle
         run: |
           wget -q https://services.gradle.org/distributions/gradle-${{ matrix.gradle }}-bin.zip
