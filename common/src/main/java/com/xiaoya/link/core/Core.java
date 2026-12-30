@@ -42,7 +42,7 @@ public final class Core {
             api.start();
             itemApi = api;
         } catch (Throwable t) {
-            Log.warn("物品接口启动异常：" + t);
+            Log.warn("数据接口启动异常：" + t);
         }
     }
 
@@ -59,6 +59,7 @@ public final class Core {
         if (b != null) {
             b.shutdown();
         }
+        clearSessions();
     }
 
     public static void tick() {
@@ -66,6 +67,37 @@ public final class Core {
         if (b != null) {
             b.onTick();
         }
+        syncSessions();
+    }
+
+    /** 用在线列表反推上下线，各版本入口不用再单独转发 join/quit 事件 */
+    private static void syncSessions() {
+        Platform p = platform;
+        if (p == null || !p.serverRunning()) {
+            return;
+        }
+        List<Platform.PlayerRef> list;
+        try {
+            list = p.players();
+        } catch (Throwable t) {
+            return;
+        }
+        if (list == null) {
+            return;
+        }
+        java.util.Set<String> now = new java.util.HashSet<String>();
+        for (Platform.PlayerRef r : list) {
+            if (r != null && r.name != null) {
+                now.add(r.name.toLowerCase());
+            }
+        }
+        long ts = System.currentTimeMillis();
+        for (String k : now) {
+            if (!ONLINE_SINCE.containsKey(k)) {
+                ONLINE_SINCE.put(k, Long.valueOf(ts));
+            }
+        }
+        ONLINE_SINCE.keySet().retainAll(now);
     }
 
     public static synchronized String reload(Path configDir) {
@@ -107,12 +139,12 @@ public final class Core {
             api.start();
             itemApi = api;
         } catch (Throwable t) {
-            Log.warn("重载后物品接口启动异常：" + t);
+            Log.warn("重载后数据接口启动异常：" + t);
         }
 
         int itemPort = fresh.itemPort > 0 ? fresh.itemPort : fresh.listenPort + 1;
         String msg = "已重载：监听 " + fresh.listenHost + ":" + fresh.listenPort
-                + "（物品接口 " + itemPort + "）→ " + fresh.astrbotUrl
+                + "（数据接口 " + itemPort + "）→ " + fresh.astrbotUrl
                 + "，心跳 " + fresh.heartbeatSeconds + "s";
         Log.info(msg);
         return msg;
@@ -167,7 +199,7 @@ public final class Core {
         ONLINE_SINCE.remove(name.toLowerCase());
     }
 
-    /** 本次上线的时间戳（毫秒），不在线返回 0 */
+    /** 本次上线时间戳（毫秒），不在线返回 0 */
     public static long onlineSince(String name) {
         if (name == null || name.isEmpty()) {
             return 0L;
