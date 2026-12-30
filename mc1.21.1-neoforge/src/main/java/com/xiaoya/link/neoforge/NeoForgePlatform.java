@@ -1,5 +1,6 @@
 package com.xiaoya.link.neoforge;
 
+import com.xiaoya.link.core.BackpackData;
 import com.xiaoya.link.core.Core;
 import com.xiaoya.link.core.Log;
 import com.xiaoya.link.core.Platform;
@@ -19,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** NeoForge 1.21.1 的适配层 */
 public final class NeoForgePlatform implements Platform {
