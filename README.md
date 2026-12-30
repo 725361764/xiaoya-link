@@ -2,262 +2,156 @@
 
 # 小雅互联 · xiaoya_link
 
-**Minecraft 服务器 + AstrBot 插件 + 自带 Web 控制台**
-把服务器和 QQ 群接成一条线：游戏里的聊天、上下线、死亡能进群，群里的发言、指令、签到能进游戏。
-两种接法：**模组模式**（NeoForge 1.21.1，功能最全）与 **RCON 通用模式**（任意 MC 版本 / Forge / Fabric / Quilt / Paper / 原版，不装模组）。
+**把 Minecraft 服务器接进 QQ 群：聊天双向同步、群里执行指令、账号绑定、登录验证、物品发放、状态播报。**
 
-![mod](https://img.shields.io/badge/mod-1.0.6-blue?style=flat-square)
-![plugin](https://img.shields.io/badge/plugin-1.8.0-blue?style=flat-square)
-![mc](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%20%E4%BB%BB%E6%84%8F%E7%89%88%E6%9C%AC-3C8527?style=flat-square)
-![neoforge](https://img.shields.io/badge/NeoForge-21.1.x-DA8335?style=flat-square)
-![loader](https://img.shields.io/badge/loader-Forge%20%7C%20Fabric%20%7C%20Quilt%20%7C%20Paper-DA8335?style=flat-square)
-![panel](https://img.shields.io/badge/panel-25569-6f42c1?style=flat-square)
-![license](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
+Minecraft 服务端模组 + [AstrBot](https://astrbot.app) 插件 · 按 MC 版本分别构建，装服务端对应那一版
 
-[下载模组](https://github.com/725361764/xiaoya-link/releases) · [版本历史](CHANGELOG.md) · [问题反馈](https://github.com/725361764/xiaoya-link/issues)
+![MC](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21.1-3C8527?logo=minecraft&logoColor=white)
+![Loader](https://img.shields.io/badge/Loader-Forge%20%7C%20NeoForge-EA7A00)
+![Side](https://img.shields.io/badge/Side-Server%20only-555)
+![License](https://img.shields.io/badge/License-MIT-2F81F7)
 
 </div>
 
 ---
 
-## 目录
+## 📥 下载：按你的服务端版本选一个 jar
 
-- [它能做什么](#它能做什么)
-- [两种接入方式](#两种接入方式)
-- [RCON 通用模式](#rcon-通用模式任意版本--任意加载器)
-- [版本与兼容](#版本与兼容)
-- [快速开始](#快速开始)
-- [服务端配置](#服务端配置configxiaoya_linkjson)
-- [群内指令](#群内指令)
-- [Web 控制台](#web-控制台)
-- [仓库结构](#仓库结构)
-- [构建与发布](#构建与发布)
-- [常见问题](#常见问题)
+只装在**服务端** `mods/`，客户端不用装。同一个仓库分支，每个版本各自编译，互不影响。
+
+| 你的服务端 | 加载器 | 下载 | 状态 |
+| --- | --- | --- | --- |
+| **1.21.1** | NeoForge 21.1.x | [`xiaoya_link-mc1.21.1-neoforge.jar`](../../releases/latest) | ✅ 稳定 |
+| **1.20.1** | Forge 47.x | [`xiaoya_link-mc1.20.1-forge.jar`](../../releases/latest) | ✅ 可用 |
+| 其他版本 | — | — | ⏳ 按需增加，见下方「版本规划」 |
+
+> 全部产物在 [Releases](../../releases) 里，一个版本对应一个 jar；同名 `build-*.log` 是它的构建日志。
+> 认准文件名里的 `mc<版本>-<加载器>`：`mc1.21.1-neoforge` 只给 1.21.1 的 NeoForge 用，`mc1.20.1-forge` 只给 1.20.1 的 Forge 用，装错版本服务端会直接拒绝加载。
 
 ---
 
-## 它能做什么
+## ✨ 能干什么
 
-| 模块 | 能力 |
+| 能力 | 说明 |
 | --- | --- |
-| **双向互通** | 游戏聊天 → 群（带玩家名）；群消息 → 游戏内广播（`[QQ] 昵称: 内容`）；上下线、死亡、开服关服都会推群 |
-| **账号绑定** | QQ ↔ 游戏 ID 双向绑定；控制台按**游戏玩家**列人（在线优先 + 进服历史），搜索、点行就地绑 QQ，一个玩家只挂一个 QQ |
-| **每日签到** | 玩家发 `签到` 从奖池领奖励：按权重随机、可一次抽 N 种、数量可设上限随机；人不在线自动寄存，上线补发 |
-| **背包发放** | 模组开出物品清单接口，控制台列出整合包全部物品（内置 1.7 万条中文名，支持中文/英文/ID 搜索），可设数量、加附魔，直接 `give` 给指定玩家 |
-| **登录验证** | 玩家自助开关：开启后每次进服前要在群里发 `登录` 领一张通行证（默认 5 分钟、进一次即作废），没登录 3 秒后被踢并在群里通知 |
-| **群归属** | 群必须**手动绑定**到某台服务器，未绑定的群完全静默，不学习不放行 |
-| **Web 控制台** | 独立端口（默认 25569），9 个页签：概览 / 服务器 / 指令与消息 / 群管理 / 绑定 / 签到 / 背包 / 配置 / 日志，密码校验，支持多服切换 |
+| 💬 双向聊天同步 | 游戏内聊天 → 群里（带玩家名）；群消息 → 游戏内广播 `[QQ] 昵称: 内容` |
+| 🚪 上下线 / 死亡播报 | 玩家进服、退出、死亡地点与死因自动推到群 |
+| 🛠 群内执行指令 | 群里 `#指令 <命令>`，OP 才有效，输出回传到群里 |
+| 🔗 账号绑定 | QQ ↔ 游戏 ID 绑定，一人一号，插件面板可视化增删改查 |
+| 🔒 登录验证（可开关） | 绑定后自己决定开不开：开了必须先在群里领通行证，**5 分钟有效、进服即作废**，没领就进服会被踢 |
+| 🎒 物品发放 | 群里查物品（支持中文名）、指定数量 + 附魔直接发到绑定玩家背包 |
+| 📊 状态播报 | 在线人数、TPS、MSPT、CPU、内存、JVM 堆、运行时长、游戏天数 |
+| 🔁 配置热重载 | `.json` 改完 `/xiaoyalink reload`，不用重启服务端 |
 
 ---
 
-## 两种接入方式
+## 🚀 三步装好
 
-| | 模组模式 | RCON 通用模式 |
-| --- | --- | --- |
-| 适用服务端 | NeoForge 1.21.1（21.1.x） | **任意 MC 版本 + Forge / Fabric / Quilt / Paper / 原版** |
-| 要装东西 | 服务端 `mods/xiaoya_link-1.0.6.jar` | 不装模组，服务端开 `enable-rcon=true` |
-| 通信 | 模组 HTTP（`listenPort`）+ token | RCON 指令 + 跟随 `logs/latest.log` |
-| 聊天/上下线/死亡同步 | ✅ 事件级 | ✅ 日志解析（需插件能读到日志文件） |
-| 群消息进游戏 / `#指令` | ✅ | ✅ `say` / 原样透传 |
-| 签到、背包 `give` | ✅ | ✅ |
-| 登录验证 | ✅ **进服前拦截**（延后 60 tick 判定） | ⚠️ 进服后 5 秒再校验，未登录 `kick` |
-| TPS / MSPT / 进程 CPU / 内存 | ✅ 模组直读 | ❌ 只能试 `tps` 指令，无则不给 |
-| 物品清单 | 模组注册表（13,723 项，含整合包自定义） | 内置中文词典反推 ID（约 1.68 万条） |
+**1. 服务端放 mod**
 
-一句话：**能装模组就用模组模式**，功能最全、拦截最干净；**换版本/换加载器/不想装模组就用 RCON 模式**，功能少一点但哪都能跑。
+把对应版本的 jar 丢进 `mods/`，启动一次服务端，会生成 `config/xiaoya_link.json`。
 
----
+**2. 填三行配置**
 
-## RCON 通用模式（任意版本 / 任意加载器）
-
-模组是 Java 代码，编译时绑死 NeoForge 与 MC 版本，换版本就要重写。所以插件侧做了传输抽象：同一套群同步、绑定、签到、背包、登录验证，下层可以换成 RCON。
-
-**服务端准备**（`server.properties`）：
-
-```properties
-enable-rcon=true
-rcon.port=25575
-rcon.password=换成一串难猜的
-broadcast-rcon-to-ops=false
+```json
+{
+  "listenPort": 25566,
+  "astrbotUrl": "http://127.0.0.1:25567",
+  "token": "xiaoya-change-me"
+}
 ```
 
-**面板「服务器」页**把「连接方式」选成 `RCON 通用`，填：
+`listenPort` 是模组监听端口（插件来拉数据），`astrbotUrl` 是 AstrBot 插件地址，`token` 两端必须一致。改完 `/xiaoyalink reload` 生效。
 
-| 字段 | 说明 |
-| --- | --- |
-| 主机 | 服务器地址（同机 `127.0.0.1`） |
-| RCON 端口 | 默认 `25575` |
-| RCON 密码 | 同上 `rcon.password` |
-| 服务器日志路径 | 填了才有聊天/上下线/死亡同步；例 `/vol2/.../server/logs/latest.log`。插件必须能读到此文件（同机或挂载） |
+**3. 装 AstrBot 插件**
 
-填完点「测试 RCON」，通了会直接回显 `list` 结果。保存后立即生效，不用重载插件。
+AstrBot → 插件管理 → 上传 `astrbot_plugin_xiaoya_link` 包 → 在插件面板「服务器」页填同一端口与 token → 群里发一句绑定指令即可。
 
-**能力边界（说清楚，免得踩坑）**：
-- 能做：`say` 进游戏、`#指令` 透传、`list` 在线玩家、`give` 发放、进服 5 秒未登录 `kick`、日志驱动的聊天与上下线死亡同步
-- 做不到：模组级 TPS / MSPT / 进程 CPU 内存、事件级精确拦截（只能“进服后再踢”，不是“门口挡住”）
-- `give` / `tps` 这类指令依赖服务端支持；原版服没有 `tps`，状态里就不显示 TPS
+`/xiaoyalink status` 可以随时在游戏里看模组自身状态，排查连接问题先看这行。
 
 ---
 
-## 版本与兼容
+## ⚙️ 配置说明（`config/xiaoya_link.json`）
 
-| 组件 | 当前版本 | 说明 |
+| 字段 | 默认 | 作用 |
 | --- | --- | --- |
-| 服务端模组 `xiaoya_link-1.0.6.jar` | 1.0.6 | 只装**服务端** `mods/`，客户端无需安装 |
-| AstrBot 插件 `xiaoya_link_plugin_v1.8.0.zip` | 1.8.0 | 装进 AstrBot 插件目录，独立起 HTTP 与面板；含 RCON 通用模式 |
-| Minecraft / NeoForge（模组模式） | 1.21.1 / 21.1.x | 模组基于 NeoForge 21.1.72 编译，向下兼容 21.1.x |
-| Minecraft + 任意加载器（RCON 模式） | 任意版本 | 不需要模组，Forge / Fabric / Quilt / Paper / 原版均可 |
-| AstrBot | 4.x | 需要 4.x 的插件 API |
+| `listenPort` | 25566 | 模组 HTTP 服务端口（插件侧要填一样的） |
+| `astrbotUrl` | `http://127.0.0.1:25567` | 插件地址，模组把事件推给它 |
+| `token` | `xiaoya-change-me` | 通信校验令牌 |
+| `serverName` | `Minecraft 服务器` | 显示在群消息与面板里的服名 |
+| `syncChat` | `true` | 同步游戏内聊天到群 |
+| `syncJoinQuit` | `true` | 同步上下线 |
+| `syncDeath` | `true` | 同步死亡信息 |
+| `loginGraceTicks` | `100` | 登录验证宽限（20 tick = 1 秒，默认 5 秒），超时未通过就踢 |
+| `heartbeatSeconds` | `30` | 心跳间隔 |
 
-**配套关系**：模组决定“能不能拦住人”“物品表给不给”，插件决定“谁绑了谁、签到奖池、面板”；两边都升级到下表版本才能用对应功能。
+登录验证的通行证有效期是 **5 分钟、一次有效**：领了没进服就作废重领，进服后再退出、重进要重新领。开关在插件面板里，玩家也可以自己关。
 
-| 功能 | 需要模组 | 需要插件 |
+---
+
+## 💬 群内指令
+
+| 指令 | 谁能用 | 作用 |
 | --- | --- | --- |
-| 聊天/上下线互通、群指令 | 1.0.0+ | 1.5.x+ |
-| 物品清单接口、背包发放 | 1.0.4+ | 1.6.0+ |
-| 物品中文名 | 1.0.5+ | 1.6.2+ |
-| 登录验证（进服拦截） | **1.0.6+** | **1.7.0+** |
-| 签到一次抽多种 | — | 1.6.3+ |
-| 群手动绑定、未绑定群静默 | — | **1.7.2+** |
-| **RCON 通用模式（任意版本/加载器）** | **不需要** | **1.8.0+** |
+| `绑定 <游戏ID>` | 所有人 | 绑定自己的游戏号 |
+| `解绑` | 所有人 | 解除绑定 |
+| `登录` | 已绑定 | 领取通行证（登录验证开着时才需要） |
+| `状态` | 所有人 | 在线人数 / TPS / CPU / 内存 |
+| `玩家` | 所有人 | 在线玩家列表 |
+| `背包` / `物品 <关键词>` | 已绑定 | 查物品（中文名可搜） |
+| `#指令 <命令>` | OP | 在服务端执行控制台指令 |
 
 ---
 
-## 快速开始
-
-**1. 服务端**
-
-- 模组模式：把 `xiaoya_link-1.0.6.jar` 放进服务端 `mods/`，重启一次，首次启动自动生成 `config/xiaoya_link.json`
-- RCON 模式：`server.properties` 打开 `enable-rcon` 并设密码，记下 `logs/latest.log` 路径
-
-**2. AstrBot 装插件**
-
-AstrBot 里安装 `xiaoya_link_plugin_v1.8.0.zip`。模组模式填 token（两端必须一致）与服务器地址；RCON 模式在面板「服务器」页选 `RCON 通用` 再填端口、密码、日志路径。
-
-**3. 面板绑群、绑人**
-
-浏览器打开 `http://<NAS地址>:25569/`：
-1. 「群管理」填群 ID + 选服务器 → 绑定（群 ID 可在「日志」页看到未绑定群的提示）
-2. 「绑定」页点玩家 → 选 QQ → 保存
-3. 「签到」「背包」页按需配置奖品和发放物品
-
----
-
-## 服务端配置（`config/xiaoya_link.json`）
-
-改完在控制台执行 `/xiaoyalink reload` 热重载，不用重启服务器。
-
-| 字段 | 默认值 | 说明 |
-| --- | --- | --- |
-| `astrbotUrl` | `http://127.0.0.1:25567` | 插件 HTTP 地址，跨机填内网 IP |
-| `token` | `xiaoya-change-me` | 与插件里完全一致，防伪造请求 |
-| `listenHost` / `listenPort` | `0.0.0.0` / `25566` | 模组 HTTP 服务（插件连这里） |
-| `itemPort` | `0` | 物品清单接口端口，0 = 自动用 `listenPort + 1` |
-| `heartbeatSeconds` | `30` | 心跳间隔，插件靠它判断在线 |
-| `syncChat` / `syncJoinQuit` / `syncDeath` | `true` | 聊天 / 上下线 / 死亡同步到群 |
-| `announceStartStop` | `true` | 开服关服推群 |
-| `loginGate` | `true` | 登录验证总闸，关掉则所有人直连进服 |
-| `loginGraceTicks` | `60` | 进服后等多少 tick 再校验（60 ≈ 3 秒） |
-| `loginKickMessage` | 请先在 QQ 群发送「登录」… | 未通过验证时踢人提示 |
-| `serverName` | `Minecraft 服务器` | 通知与日志里显示的名字 |
-
----
-
-## 群内指令
-
-前缀可换（插件配置 `mc_cmd_prefix`，默认 `#` 用于透传原版指令）。
-
-| 指令 | 作用 |
-| --- | --- |
-| `绑定 <游戏ID>` / `解绑` / `我的绑定` | 账号绑定管理（解绑会顺带清掉登录验证，避免锁死） |
-| `签到` / `我的签到` | 每日奖励、连胜与累计、上次奖励 |
-| `登录验证` | 查看自己的验证开关与通行证状态 |
-| `开启登录验证` / `关闭登录验证` | 自助开关；开启后每次进服要先发 `登录` |
-| `登录` | 领通行证（默认 5 分钟、进服一次作废，退出重进要再发） |
-| `状态` / `在线` | TPS、MSPT、CPU、内存、天数、在线玩家 |
-| `公告 <内容>` | 全服公告（仅 OP） |
-| `帮助` / `面板` | 指令总览 / 控制台地址 |
-| `#<原版指令>` | 透传到服务器控制台，例 `#list`（危险指令默认拦截，仅 OP） |
-
----
-
-## Web 控制台
-
-| 页签 | 内容 |
-| --- | --- |
-| 概览 | 在线玩家、TPS、CPU、内存、游戏天数、存档与运行时长 |
-| 服务器 | 增加/修改/删除服务器：连接方式（模组/RCON）、端口、token 或 RCON 密码、日志路径、绑定群与 OP |
-| 指令与消息 | 手动执行指令、发公告、发群消息 |
-| 群管理 | 手动绑定群 → 服务器；未绑定群静默 |
-| 绑定 | **玩家视角**列人 + 登录验证开关/放行/解绑 |
-| 签到 | 奖池（物品 / 数量 / 权重）、每次抽几种、签到记录、离线寄存 |
-| 背包 | 全物品中文搜索、数量、附魔、发给已绑定玩家 |
-| 配置 | 插件主要配置项，保存即生效（服务器/token 改动需重载） |
-| 日志 | 最近 200 条事件，含未绑定群提示 |
-
----
-
-## 仓库结构
+## 🧩 仓库结构
 
 ```
-xiaoya-link/
-├── src/main/java/com/xiaoya/link/   # 模组源码
-│   ├── XiaoyaLink.java              # 模组入口、热重载、指令
-│   ├── HttpBridge.java              # 模组侧 HTTP 服务 + 向插件推送事件
-│   ├── BridgeConfig.java            # config/xiaoya_link.json 读写
-│   ├── ChatSync.java                # 游戏事件 → 插件；群消息 → 游戏广播
-│   ├── QqCommand.java               # 群指令在服务端执行
-│   ├── ItemApi.java                 # 独立物品清单接口（给面板「背包」用）
-│   ├── LangDict.java                # 扫描整合包 lang/zh_cn.json 提供中文名
-│   └── LoginGate.java               # 登录验证门（v1.0.6 新增）
-├── src/main/resources/META-INF/     # neoforge.mods.toml
-├── .github/workflows/build.yml       # 推 main 自动构建 → Release
-├── build.gradle / settings.gradle
-├── gradle.properties                 # mod_version / neo_version
-├── CHANGELOG.md                      # 版本历史
-└── README.md
+xiaoya_link/
+├─ common/src/main/java/com/xiaoya/link/core/   # 跨版本共享核心（纯 Java 8，不碰任何 MC 类）
+│   Log · Platform · BridgeConfig · LangDict · HttpBridge · ItemApi · LoginGate · Core
+├─ mc1.21.1-neoforge/                           # 适配层：事件 → 核心
+├─ mc1.20.1-forge/                              # 适配层：事件 → 核心
+└─ .github/workflows/build.yml                  # 矩阵构建 + 自动发 Release
 ```
 
-AstrBot 插件（`main.py` / `webui.py` / `rcon_mc.py` / `zh_cn.json` / `metadata.yaml`）以 zip 形式交付，不放进本仓库，避免与模组 Gradle 构建互相干扰——你要装的是插件 zip，不是这个仓库的 jar。
+**加一个新 MC 版本 = 只写一个适配层**：`XxxPlatform implements Platform`（约 250 行，搬注册表、广播、踢人、指令执行）+ 一个 `@Mod` 入口转发事件，`build.gradle` 里加一行 `sourceSets.main.java.srcDirs += rootProject.file('../common/src/main/java')` 就吃上全部逻辑；`build.yml` 的矩阵里加一行，Release 就多一个 jar。
+
+### 版本规划
+
+| 版本 | 加载器 | 说明 |
+| --- | --- | --- |
+| 1.21.1 | NeoForge | 已支持 |
+| 1.20.1 | Forge | 已支持 |
+| 1.20.1 | NeoForge / Fabric | 待加（核心不用改） |
+| 1.19.2 / 1.18.2 | Forge / Fabric | 待加 |
+| 1.16.5 | Forge | 待加（核心已按 Java 8 写） |
+| 1.12.2 | Forge | 需换老构建链，单独评估 |
+
+需要哪个版本直接提 Issue 说一声，按这个套路加，不动核心。
 
 ---
 
-## 构建与发布
+## ❓ FAQ
 
-仓库已接好 GitHub Actions：**推送到 `main` 即自动编译**，并把 jar 与 `build.log` 发布到 Release。
+**装完没反应？**
+先 `/xiaoyalink status` 看模组是否自检通过，再确认 `listenPort` 没被占用、插件侧端口与 token 一致。
 
-```bash
-# 本地构建（需 JDK 21）
-./gradlew build          # 产物：build/libs/xiaoya_link-<版本>.jar
-```
+**群里发消息游戏里没出现？**
+检查目标群是否在插件面板「群管理」里**手动绑定**到本服务器。未绑定的群，插件不回任何内容。
 
-发版流程：改 `gradle.properties` 的 `mod_version` → 同步改 `.github/workflows/build.yml` 里的 tag（两处）→ 推 main → 等 Actions 出 jar。
+**登录验证没开却提示要登录？**
+开关在插件面板，玩家自己也能关；通行证 5 分钟过期、一次有效，重进要重领。
 
----
+**能装客户端吗？**
+不需要，也不建议——纯服务端模组，客户端零改动，整合包玩家无感。
 
-## 常见问题
-
-**插件状态页显示连不上服务器？**
-模组没启、`listenPort` 与插件 `mc_port` 不一致、`token` 两边不同，三者占一个就会这样。
-
-**换了 MC 版本 / 用 Forge / Fabric / Paper，模组装不上怎么办？**
-改用 RCON 通用模式：面板把连接方式切成 `RCON 通用`，服务端开 `enable-rcon` 即可，不用模组。
-
-**RCON 模式群里没同步聊天和上下线？**
-日志路径没填或插件读不到（跨机、路径写错、权限不足）。只填 RCON 的三项也能用指令、签到、背包，只是没有实时事件。
-
-**面板「背包」拉不到物品？**
-物品接口走 `listenPort + 1`（默认 25567 = 监听+1，可在 `itemPort` 指定），确认端口放行；模组需 1.0.4 以上。
-
-**物品名是英文？**
-插件需要 1.6.2+ 的内置中文词典（1.7 万条，从整合包汉化 + 原版语言表提取）。整合包本身没翻译的冷门变体仍会回落英文。
-
-**开了登录验证，玩家进不去？**
-先让玩家在群里发 `登录`；若被锁在门外，控制台「绑定」页点该玩家「放行」一次即可。插件彻底连不上时模组默认放行，不会把整服人挡在外面。
-
-**群里说话没反应？**
-该群未绑定。面板「群管理」手动绑定后才收发消息，未绑定群完全静默。
+**可以商用/二次修改吗？**
+MIT，随意，保留版权声明即可。
 
 ---
 
-<div align="center"><sub>小雅互联 · 服务端模组与 AstrBot 插件同源维护，版本以 Release 为准</sub></div>
+<div align="center">
+
+**小雅互联** · Minecraft 服务端模组 + AstrBot 插件
+
+</div>
