@@ -1,0 +1,45 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.gradle.userdev' version '7.0.171'
+}
+
+version = project.mod_version
+group = 'com.xiaoya'
+base {
+    archivesName = "xiaoya_link-mc${project.mc_version}-forge"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// 跳版本共享的核心逻辑（纯 Java，不依赖任何 MC 类）
+sourceSets.main.java.srcDirs += rootProject.file('../common/src/main/java')
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases' }
+    maven { url = 'https://maven.minecraftforge.net/' }
+}
+
+dependencies {
+    implementation "net.neoforged:forge:${project.forge_version}"
+}
+
+processResources {
+    def expandProps = [mod_id: project.mod_id, mod_version: project.mod_version, mc_version: project.mc_version]
+    inputs.properties(expandProps)
+    filesMatching(['META-INF/mods.toml']) {
+        expand expandProps
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'   : project.mod_id,
+                'Specification-Vendor'  : 'xiaoya',
+                'Specification-Version' : '1',
+                'Implementation-Title'  : 'xiaoya_link',
+                'Implementation-Version': project.mod_version
+        ])
+    }
+}
