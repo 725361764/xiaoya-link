@@ -61,7 +61,6 @@ public final class Core {
         }
     }
 
-    /** 服务端每 tick 调一次 */
     public static void tick() {
         HttpBridge b = bridge;
         if (b != null) {
@@ -69,7 +68,6 @@ public final class Core {
         }
     }
 
-    /** 热重载配置（不重启服务端、不播报关服开服） */
     public static synchronized String reload(Path configDir) {
         if (platform == null || !platform.serverRunning()) {
             return "服务端未就绪，跳过重载";
@@ -120,7 +118,6 @@ public final class Core {
         return msg;
     }
 
-    /** 指令里展示的当前配置摘要 */
     public static String statusLine() {
         BridgeConfig c = config;
         return "监听 " + c.listenHost + ":" + c.listenPort
@@ -149,5 +146,37 @@ public final class Core {
 
     public static List<Path> modPaths() {
         return modPaths;
+    }
+
+    // ------------------------------------------------------------ 本次在线时段
+
+    private static final java.util.Map<String, Long> ONLINE_SINCE =
+            new java.util.concurrent.ConcurrentHashMap<String, Long>();
+
+    public static void playerJoined(String name) {
+        if (name == null || name.isEmpty()) {
+            return;
+        }
+        ONLINE_SINCE.put(name.toLowerCase(), Long.valueOf(System.currentTimeMillis()));
+    }
+
+    public static void playerLeft(String name) {
+        if (name == null || name.isEmpty()) {
+            return;
+        }
+        ONLINE_SINCE.remove(name.toLowerCase());
+    }
+
+    /** 本次上线的时间戳（毫秒），不在线返回 0 */
+    public static long onlineSince(String name) {
+        if (name == null || name.isEmpty()) {
+            return 0L;
+        }
+        Long v = ONLINE_SINCE.get(name.toLowerCase());
+        return v == null ? 0L : v.longValue();
+    }
+
+    public static void clearSessions() {
+        ONLINE_SINCE.clear();
     }
 }
