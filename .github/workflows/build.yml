@@ -20,8 +20,10 @@ jobs:
         include:
           - module: mc1.21.1-neoforge
             java: '21'
+            gradle: '8.10.2'
           - module: mc1.20.1-forge
             java: '17'
+            gradle: '8.8'
     steps:
       - uses: actions/checkout@v4
 
@@ -32,13 +34,13 @@ jobs:
 
       - name: Prepare Gradle
         run: |
-          wget -q https://services.gradle.org/distributions/gradle-8.10.2-bin.zip
-          unzip -q gradle-8.10.2-bin.zip
+          wget -q https://services.gradle.org/distributions/gradle-${{ matrix.gradle }}-bin.zip
+          unzip -q gradle-${{ matrix.gradle }}-bin.zip
 
       - name: Build ${{ matrix.module }}
         run: |
           set -o pipefail
-          ./gradle-8.10.2/bin/gradle -p ${{ matrix.module }} build --no-daemon --stacktrace --console=plain 2>&1 | tee build-${{ matrix.module }}.log
+          ./gradle-${{ matrix.gradle }}/bin/gradle -p ${{ matrix.module }} build --no-daemon --stacktrace --console=plain 2>&1 | tee build-${{ matrix.module }}.log
 
       - name: Collect artifacts
         if: always()
