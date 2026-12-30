@@ -9,8 +9,8 @@
 ![plugin](https://img.shields.io/badge/plugin-1.7.3-blue?style=flat-square)
 ![mc](https://img.shields.io/badge/Minecraft-1.21.1-3C8527?style=flat-square)
 ![neoforge](https://img.shields.io/badge/NeoForge-21.1.x-DA8335?style=flat-square)
+![java](https://img.shields.io/badge/JDK-21-orange?style=flat-square)
 ![panel](https://img.shields.io/badge/panel-25569-6f42c1?style=flat-square)
-![license](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
 
 [下载模组](https://github.com/725361764/xiaoya-link/releases) · [版本历史](CHANGELOG.md) · [问题反馈](https://github.com/725361764/xiaoya-link/issues)
 
